@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} Subcategory{% endblock %}
+{% block content %}
+<div class="page-header"><h1 class="page-title">{{ action }} Subcategory</h1></div>
+<form method="post" class="eaims-card">
+    {% csrf_token %}
+    {% for field in form %}
+        <div class="mb-3"><label class="form-label">{{ field.label }}</label>{{ field }}
+            {% if field.errors %}<div class="text-danger small">{{ field.errors|join:" " }}</div>{% endif %}</div>
+    {% endfor %}
+    <div class="d-flex justify-content-end gap-2">
+        <a class="btn btn-outline-secondary" href="{% url 'categories:list' %}">Cancel</a>
+        <button class="btn btn-navy">Save</button>
+    </div>
+</form>
+{% endblock %}

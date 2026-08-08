@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Categories{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Categories &amp; Subcategories</h1>
+    {% if request.user.is_super_admin or request.user.is_store_manager %}
+        <div class="d-flex gap-2">
+            <a class="btn btn-cyan" href="{% url 'categories:create' %}"><i class="bi bi-plus-lg me-1"></i>Category</a>
+            <a class="btn btn-outline-navy" href="{% url 'categories:sub_create' %}"><i class="bi bi-plus-lg me-1"></i>Subcategory</a>
+        </div>
+    {% endif %}
+</div>
+<div class="row g-3">
+    {% for c in categories %}
+        <div class="col-lg-4 col-md-6">
+            <div class="eaims-card hover-lift">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h5 class="mb-1">{{ c.name }}</h5>
+                        <small class="text-muted">{{ c.description|default:"—" }}</small>
+                    </div>
+                    <span class="badge-soft badge-soft--info">{{ c.subcategories.count }} subs</span>
+                </div>
+                <hr>
+                <div class="d-flex flex-wrap gap-1">
+                    {% for s in c.subcategories.all %}
+                        <a class="badge-soft badge-soft--ok" href="{% url 'categories:sub_edit' s.id %}">{{ s.name }}</a>
+                    {% empty %}
+                        <span class="text-muted small">No subcategories.</span>
+                    {% endfor %}
+                </div>
+                {% if request.user.is_super_admin or request.user.is_store_manager %}
+                    <div class="mt-3 text-end">
+                        <a class="btn btn-sm btn-outline-navy" href="{% url 'categories:edit' c.id %}">Edit</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12"><div class="eaims-card text-center text-muted">No categories yet.</div></div>
+    {% endfor %}
+</div>
+{% endblock %}

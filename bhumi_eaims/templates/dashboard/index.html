@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Enterprise Overview</h1>
+        <div class="page-sub">
+            Welcome, <strong>{{ request.user.full_name }}</strong> ·
+            {{ request.user.get_role_display }} ·
+            {% now "l, d M Y" %}
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        {% if request.user.is_super_admin or request.user.is_store_manager %}
+            <a class="btn btn-cyan" href="{% url 'inventory:create' %}">
+                <i class="bi bi-plus-lg me-1"></i>New Item
+            </a>
+            <a class="btn btn-outline-navy" href="{% url 'transactions:new' %}">
+                <i class="bi bi-arrow-left-right me-1"></i>Stock Movement
+            </a>
+        {% else %}
+            <a class="btn btn-cyan" href="{% url 'requestsystem:create' %}">
+                <i class="bi bi-clipboard-plus me-1"></i>New Request
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-label"><i class="bi bi-boxes me-1"></i>Total Items</div>
+        <div class="kpi-value">{{ kpi.total_items }}</div>
+        <div class="kpi-hint">{{ kpi.total_units }} units in stock</div>
+    </div>
+    <div class="kpi-card kpi--warn">
+        <div class="kpi-label"><i class="bi bi-exclamation-triangle me-1"></i>Low Stock</div>
+        <div class="kpi-value">{{ kpi.low }}</div>
+        <div class="kpi-hint">Below reorder threshold</div>
+    </div>
+    <div class="kpi-card kpi--danger">
+        <div class="kpi-label"><i class="bi bi-exclamation-octagon me-1"></i>Critical Stock</div>
+        <div class="kpi-value">{{ kpi.critical }}</div>
+        <div class="kpi-hint">Immediate action required</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label"><i class="bi bi-slash-circle me-1"></i>Out of Stock</div>
+        <div class="kpi-value">{{ kpi.out_of_stock }}</div>
+        <div class="kpi-hint">Zero available units</div>
+    </div>
+    <div class="kpi-card kpi--success">
+        <div class="kpi-label"><i class="bi bi-arrow-up-right me-1"></i>Today's Issues</div>
+        <div class="kpi-value">{{ kpi.todays_issues }}</div>
+        <div class="kpi-hint">Movements out today</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label"><i class="bi bi-arrow-down-left me-1"></i>Today's Returns</div>
+        <div class="kpi-value">{{ kpi.todays_returns }}</div>
+        <div class="kpi-hint">Assets returned</div>
+    </div>
+    <div class="kpi-card kpi--warn">
+        <div class="kpi-label"><i class="bi bi-hourglass-split me-1"></i>Pending Requests</div>
+        <div class="kpi-value">{{ kpi.pending_requests }}</div>
+        <div class="kpi-hint">Awaiting approval</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label"><i class="bi bi-currency-rupee me-1"></i>Inventory Value</div>
+        <div class="kpi-value">₹ {{ kpi.inventory_value|floatformat:0 }}</div>
+        <div class="kpi-hint">Current book value</div>
+    </div>
+</div>
+
+<div class="row g-4 mt-1">
+    <div class="col-lg-8">
+        <div class="eaims-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Transaction Trend · Last 30 Days</h5>
+                <span class="badge-soft badge-soft--info">Issues · Returns · Received</span>
+            </div>
+            <canvas id="trendChart" height="120"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="eaims-card">
+            <h5>Department Usage (30d)</h5>
+            <canvas id="deptChart" height="180"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-1">
+    <div class="col-lg-7">
+        <div class="eaims-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Recent Transactions</h5>
+                <a href="{% url 'transactions:list' %}" class="small text-cyan">See all →</a>
+            </div>
+            <div class="table-responsive">
+                <table class="eaims-table">
+                    <thead>
+                        <tr>
+                            <th>When</th><th>Type</th><th>Item</th>
+                            <th class="text-end">Qty</th><th>User</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in recent_txn %}
+                            <tr>
+                                <td>{{ t.date|timesince }} ago</td>
+                                <td><span class="badge-soft badge-soft--info">{{ t.get_txn_type_display }}</span></td>
+                                <td><a href="{% url 'inventory:detail' t.item.id %}">{{ t.item.name }}</a></td>
+                                <td class="text-end mono">{{ t.quantity }}</td>
+                                <td>{{ t.display_user_name }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="5" class="text-center text-muted py-4">No transactions yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="eaims-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Reorder Suggestions</h5>
+                <a href="{% url 'inventory:list' %}?stock=critical" class="small text-cyan">Manage →</a>
+            </div>
+            {% for i in reorder_items %}
+                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                    <div>
+                        <a href="{% url 'inventory:detail' i.id %}" class="fw-semibold text-navy">{{ i.name }}</a>
+                        <div class="small text-muted mono">{{ i.item_code }}</div>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge-soft badge-soft--{{ i.stock_health }}">
+                            {{ i.stock_health_label }}
+                        </span>
+                        <div class="small text-muted mt-1">
+                            Avail {{ i.available_stock }} · Min {{ i.minimum_stock }}
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="text-muted small py-3">All stock levels look healthy.</div>
+            {% endfor %}
+        </div>
+
+        <div class="eaims-card">
+            <h5>Latest Requests</h5>
+            {% for r in recent_requests %}
+                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                    <div>
+                        <a href="{% url 'requestsystem:detail' r.id %}" class="fw-semibold text-navy">{{ r.item.name }}</a>
+                        <div class="small text-muted">{{ r.requester.full_name }} · qty {{ r.quantity }}</div>
+                    </div>
+                    <span class="{{ r.status_class }}">{{ r.get_status_display }}</span>
+                </div>
+            {% empty %}
+                <div class="text-muted small py-3">No requests yet.</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+{{ trend.labels|json_script:"trend-labels" }}
+{{ trend.issue|json_script:"trend-issue" }}
+{{ trend.return_|json_script:"trend-return" }}
+{{ trend.received|json_script:"trend-received" }}
+{{ dept_usage|json_script:"dept-usage" }}
+<script>
+(function () {
+    const labels = JSON.parse(document.getElementById("trend-labels").textContent);
+    const issue = JSON.parse(document.getElementById("trend-issue").textContent);
+    const ret   = JSON.parse(document.getElementById("trend-return").textContent);
+    const recv  = JSON.parse(document.getElementById("trend-received").textContent);
+    const dept  = JSON.parse(document.getElementById("dept-usage").textContent);
+
+    new Chart(document.getElementById("trendChart"), {
+        type: "line",
+        data: {
+            labels,
+            datasets: [
+                { label: "Issued",   data: issue, borderColor: "#00B7EA",
+                  backgroundColor: "rgba(0,183,234,.10)", tension: .35, fill: true },
+                { label: "Returned", data: ret,   borderColor: "#16A34A",
+                  backgroundColor: "rgba(22,163,74,.08)", tension: .35, fill: true },
+                { label: "Received", data: recv,  borderColor: "#0B2A4A",
+                  backgroundColor: "rgba(11,42,74,.05)", tension: .35, fill: true, borderDash: [4,4] },
+            ],
+        },
+        options: {
+            plugins: { legend: { position: "bottom" } },
+            interaction: { mode: "index", intersect: false },
+            scales: { y: { beginAtZero: true, grid: { color: "#EEF2F6" } },
+                      x: { grid: { display: false } } },
+        },
+    });
+
+    if (dept.length) {
+        new Chart(document.getElementById("deptChart"), {
+            type: "doughnut",
+            data: {
+                labels: dept.map(d => d.department_label),
+                datasets: [{
+                    data: dept.map(d => d.total),
+                    backgroundColor: [
+                        "#0B2A4A","#00B7EA","#16A34A","#F5A524",
+                        "#E53E3E","#8B5CF6","#0090BC","#123763"],
+                }],
+            },
+            options: {
+                plugins: {
+                    legend: { position: "bottom" },
+                    tooltip: {
+                        callbacks: {
+                            label: context => `${context.label}: ${context.formattedValue} issues`,
+                        },
+                    },
+                },
+                cutout: "60%",
+            },
+        });
+    } else {
+        document.getElementById("deptChart").insertAdjacentHTML(
+            "afterend", '<div class="text-muted small text-center py-3">No department-linked issues in last 30d</div>');
+    }
+})();
+</script>
+{% endblock %}

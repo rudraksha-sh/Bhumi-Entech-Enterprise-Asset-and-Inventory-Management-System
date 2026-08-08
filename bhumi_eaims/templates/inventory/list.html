@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Inventory{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Inventory</h1>
+        <div class="page-sub">Master list of all stocked items &amp; assets</div>
+    </div>
+    {% if request.user.is_super_admin or request.user.is_store_manager %}
+        <div class="d-flex gap-2">
+            <a class="btn btn-cyan" href="{% url 'inventory:create' %}" data-testid="new-item-btn">
+                <i class="bi bi-plus-lg me-1"></i>Add Item
+            </a>
+            <a class="btn btn-outline-navy" href="{% url 'inventory:recommendation_list' %}">
+                <i class="bi bi-lightbulb me-1"></i>Recommendations
+            </a>
+        </div>
+    {% else %}
+        <a class="btn btn-outline-navy" href="{% url 'inventory:recommendation_create' %}">
+            <i class="bi bi-lightbulb me-1"></i>Recommend a Purchase
+        </a>
+    {% endif %}
+</div>
+
+<form class="filter-bar" method="get">
+    <div class="flex-grow-1">
+        <label class="form-label">Search</label>
+        <input class="form-control" name="q" value="{{ query }}"
+               placeholder="Name · code · serial · part · barcode">
+    </div>
+    <div>
+        <label class="form-label">Category</label>
+        <select class="form-select" name="category">
+            <option value="">All</option>
+            {% for c in categories %}
+                <option value="{{ c.id }}" {% if c.id|stringformat:'s' == category_id %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <label class="form-label">Status</label>
+        <select class="form-select" name="status">
+            <option value="">Any</option>
+            {% for val, lbl in status_choices %}
+                <option value="{{ val }}" {% if val == status_value %}selected{% endif %}>{{ lbl }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div>
+        <label class="form-label">Stock Health</label>
+        <select class="form-select" name="stock">
+            <option value="">Any</option>
+            <option value="ok"       {% if stock_value == 'ok' %}selected{% endif %}>Healthy</option>
+            <option value="low"      {% if stock_value == 'low' %}selected{% endif %}>Low</option>
+            <option value="critical" {% if stock_value == 'critical' %}selected{% endif %}>Critical</option>
+            <option value="out"      {% if stock_value == 'out' %}selected{% endif %}>Out of Stock</option>
+        </select>
+    </div>
+    <div>
+        <button class="btn btn-navy"><i class="bi bi-funnel me-1"></i>Filter</button>
+        <a class="btn btn-outline-secondary" href="{% url 'inventory:list' %}">Reset</a>
+    </div>
+</form>
+
+<div class="table-wrap">
+    <table class="eaims-table">
+        <thead>
+            <tr>
+                <th>Item</th><th>Category</th><th>Warehouse</th>
+                <th class="text-end">Current</th>
+                <th class="text-end">Available</th>
+                <th class="text-end">Min</th>
+                <th>Health</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for i in page %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold text-navy">{{ i.name }}</div>
+                        <div class="small text-muted mono">{{ i.item_code }} · {{ i.brand }} {{ i.model }}</div>
+                    </td>
+                    <td>{{ i.category.name }}{% if i.subcategory %}<br><small class="text-muted">{{ i.subcategory.name }}</small>{% endif %}</td>
+                    <td>{{ i.warehouse|default:"—" }}</td>
+                    <td class="text-end mono">{{ i.current_stock }}</td>
+                    <td class="text-end mono">{{ i.available_stock }}</td>
+                    <td class="text-end mono">{{ i.minimum_stock }}</td>
+                    <td><span class="badge-soft badge-soft--{{ i.stock_health }}">{{ i.stock_health_label }}</span></td>
+                    <td><span class="badge-soft badge-soft--info">{{ i.get_status_display }}</span></td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-navy" href="{% url 'inventory:detail' i.id %}">Open</a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="9" class="text-center text-muted py-5">No items match your filters.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% include "partials/paginator.html" with page=page %}
+{% endblock %}

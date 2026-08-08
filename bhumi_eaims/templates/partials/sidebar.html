@@ -1,0 +1,85 @@
+{% load static %}
+{% with user=request.user %}
+<aside class="eaims-sidebar">
+    <div class="eaims-brand">
+        <img src="{% static 'img/bhumi-logo.png' %}" alt="Bhumi" class="brand-logo">
+        <div class="brand-copy">
+            <span class="brand-name">BHUMI</span>
+            <span class="brand-sub">Enterprise Asset & Inventory MS</span>
+        </div>
+    </div>
+
+    {% if user.is_authenticated %}
+    <div class="eaims-user">
+        {% if user.profile_picture %}
+            <img src="{{ user.profile_picture.url }}" alt="me" class="avatar">
+        {% else %}
+            <div class="avatar avatar--fallback">{{ user.first_name|first|default:user.username|first }}</div>
+        {% endif %}
+        <div class="user-info">
+            <span class="user-name">{{ user.full_name }}</span>
+            <span class="user-role">{{ user.get_role_display }}</span>
+        </div>
+    </div>
+    {% endif %}
+
+    <nav class="eaims-nav">
+        <a class="nav-item {% if request.resolver_match.namespace == 'dashboard' %}active{% endif %}"
+           href="{% url 'dashboard:index' %}">
+            <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+        </a>
+        <a class="nav-item {% if request.resolver_match.namespace == 'inventory' %}active{% endif %}"
+           href="{% url 'inventory:list' %}">
+            <i class="bi bi-boxes"></i><span>Inventory</span>
+        </a>
+        <a class="nav-item {% if request.resolver_match.namespace == 'requestsystem' %}active{% endif %}"
+           href="{% url 'requestsystem:list' %}">
+            <i class="bi bi-clipboard-check"></i><span>Requests</span>
+        </a>
+        <a class="nav-item {% if request.resolver_match.namespace == 'transactions' %}active{% endif %}"
+           href="{% url 'transactions:list' %}">
+            <i class="bi bi-arrow-left-right"></i><span>Transactions</span>
+        </a>
+
+        <div class="nav-heading">Masters</div>
+        <a class="nav-item {% if request.resolver_match.namespace == 'categories' %}active{% endif %}"
+           href="{% url 'categories:list' %}">
+            <i class="bi bi-tags"></i><span>Categories</span>
+        </a>
+        <a class="nav-item {% if request.resolver_match.namespace == 'suppliers' %}active{% endif %}"
+           href="{% url 'suppliers:list' %}">
+            <i class="bi bi-truck"></i><span>Suppliers</span>
+        </a>
+        <a class="nav-item {% if request.resolver_match.namespace == 'warehouse' %}active{% endif %}"
+           href="{% url 'warehouse:list' %}">
+            <i class="bi bi-building"></i><span>Warehouses</span>
+        </a>
+        <a class="nav-item {% if request.resolver_match.namespace == 'department' %}active{% endif %}"
+           href="{% url 'department:list' %}">
+            <i class="bi bi-diagram-3"></i><span>Departments</span>
+        </a>
+
+        <div class="nav-heading">Insights</div>
+        <a class="nav-item {% if request.resolver_match.namespace == 'reports' %}active{% endif %}"
+           href="{% url 'reports:index' %}">
+            <i class="bi bi-graph-up"></i><span>Reports</span>
+        </a>
+
+        {% if user.is_super_admin %}
+        <div class="nav-heading">Administration</div>
+        <a class="nav-item {% if request.resolver_match.url_name == 'user_list' %}active{% endif %}"
+           href="{% url 'accounts:user_list' %}">
+            <i class="bi bi-people"></i><span>Users</span>
+        </a>
+        <a class="nav-item {% if request.resolver_match.namespace == 'audit' %}active{% endif %}"
+           href="{% url 'audit:list' %}">
+            <i class="bi bi-shield-lock"></i><span>Audit Log</span>
+        </a>
+        <a class="nav-item {% if request.resolver_match.namespace == 'settingsapp' %}active{% endif %}"
+           href="{% url 'settingsapp:index' %}">
+            <i class="bi bi-gear"></i><span>System Settings</span>
+        </a>
+        {% endif %}
+    </nav>
+</aside>
+{% endwith %}

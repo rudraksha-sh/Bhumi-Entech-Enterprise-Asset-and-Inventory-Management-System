@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Reports</h1>
+    <div class="page-sub">Export inventory intelligence as PDF or Excel</div>
+</div>
+<div class="row g-3">
+    {% for slug, name in report_types %}
+        <div class="col-md-4 col-sm-6">
+            <div class="eaims-card hover-lift h-100">
+                <div class="d-flex align-items-center gap-3 mb-2">
+                    <i class="bi bi-file-earmark-text" style="font-size:28px; color: var(--bh-cyan-dark)"></i>
+                    <h5 class="mb-0">{{ name }}</h5>
+                </div>
+                <small class="text-muted d-block mb-3">Report code: <code>{{ slug }}</code></small>
+                {% if request.user.is_super_admin or request.user.is_store_manager or request.user.is_management %}
+                    <div class="d-flex gap-2">
+                        <a class="btn btn-sm btn-navy" href="{% url 'reports:export_pdf' slug %}">
+                            <i class="bi bi-file-pdf me-1"></i>PDF
+                        </a>
+                        <a class="btn btn-sm btn-cyan" href="{% url 'reports:export_excel' slug %}">
+                            <i class="bi bi-file-excel me-1"></i>Excel
+                        </a>
+                    </div>
+                {% else %}
+                    <small class="text-muted"><i class="bi bi-lock me-1"></i>Manager/Admin only</small>
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Audit Log{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">System Audit Log</h1>
+    <div class="page-sub">Immutable record of user actions across BHUMI EAIMS</div>
+</div>
+<form class="filter-bar" method="get">
+    <div class="flex-grow-1"><label class="form-label">Search</label>
+        <input class="form-control" name="q" value="{{ query }}" placeholder="Work, module, path, or description"></div>
+    <div><label class="form-label">Work</label>
+        <select class="form-select" name="work">
+            <option value="">Any</option>
+            {% for val in work_choices %}
+                <option value="{{ val }}" {% if val == work_value %}selected{% endif %}>{{ val|title }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div><label class="form-label">Path</label>
+        <select class="form-select" name="path">
+            <option value="">Any</option>
+            {% for val in path_choices %}
+                <option value="{{ val }}" {% if val == path_value %}selected{% endif %}>{{ val }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div><button class="btn btn-navy">Filter</button></div>
+    <div>
+        <button type="button" class="btn btn-outline-navy" data-bs-toggle="collapse" data-bs-target="#auditExportPanel" aria-expanded="false" aria-controls="auditExportPanel" id="auditExportTrigger">
+            <i class="bi bi-download me-1"></i>Download Logs
+        </button>
+    </div>
+</form>
+
+<div class="collapse" id="auditExportPanel">
+    <div class="audit-export-panel">
+        <div class="audit-export-head">
+            <div>
+                <h5 class="mb-1">Download Audit Logs</h5>
+                <p class="audit-export-sub mb-0">Choose a start and end date/time, then download the matching entries.</p>
+            </div>
+            <button type="button" class="btn-close" data-bs-toggle="collapse" data-bs-target="#auditExportPanel" aria-label="Close export options"></button>
+        </div>
+        <form method="get" action="{% url 'audit:export' %}" class="audit-export-form">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="auditStart">Start date & time</label>
+                    <input class="form-control" type="datetime-local" id="auditStart" name="start" value="{{ download_start }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="auditEnd">End date & time</label>
+                    <input class="form-control" type="datetime-local" id="auditEnd" name="end" value="{{ download_end }}">
+                </div>
+            </div>
+            <div class="audit-export-actions">
+                <button type="button" class="btn btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#auditExportPanel">Cancel</button>
+                <button type="submit" class="btn btn-navy">Download</button>
+            </div>
+        </form>
+    </div>
+</div>
+<div class="table-wrap">
+    <table class="eaims-table">
+        <thead><tr><th>When</th><th>User</th><th>Action</th><th>Module</th><th>Method</th><th>Path</th><th>IP</th><th>Agent</th></tr></thead>
+        <tbody>
+            {% for l in page %}
+                <tr>
+                    <td>{{ l.timestamp|date:"d M Y H:i:s" }}</td>
+                    <td>{{ l.user.full_name|default:"anon" }}</td>
+                    <td><span class="badge-soft badge-soft--info">{{ l.get_action_display }}</span></td>
+                    <td class="mono small">{{ l.module }}</td>
+                    <td class="mono small">{{ l.method }}</td>
+                    <td class="mono small">{{ l.path|truncatechars:40 }}</td>
+                    <td class="mono small">{{ l.ip_address|default:"—" }}</td>
+                    <td class="small text-muted">{{ l.user_agent|truncatechars:30 }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="8" class="text-center text-muted py-4">No audit rows.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% include "partials/paginator.html" with page=page %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const panelEl = document.getElementById('auditExportPanel');
+    const triggerEl = document.getElementById('auditExportTrigger');
+    const startEl = document.getElementById('auditStart');
+
+    if (!panelEl || !triggerEl || !startEl || !window.bootstrap) {
+        return;
+    }
+
+    panelEl.addEventListener('shown.bs.collapse', () => {
+        window.setTimeout(() => startEl.focus(), 50);
+    });
+
+    panelEl.addEventListener('hidden.bs.collapse', () => {
+        triggerEl.focus();
+    });
+});
+</script>
+{% endblock %}

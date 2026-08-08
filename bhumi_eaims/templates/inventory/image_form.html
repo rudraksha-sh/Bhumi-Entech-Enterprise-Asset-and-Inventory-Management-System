@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Upload Image{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Upload Image · {{ item.name }}</h1>
+</div>
+<form method="post" enctype="multipart/form-data" class="eaims-card">
+    {% csrf_token %}
+    {% for field in form %}
+        <div class="mb-3">
+            <label class="form-label">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<div class="text-danger small">{{ field.errors|join:" " }}</div>{% endif %}
+        </div>
+    {% endfor %}
+    <div class="d-flex justify-content-end gap-2">
+        <a class="btn btn-outline-secondary" href="{% url 'inventory:detail' item.id %}">Cancel</a>
+        <button class="btn btn-cyan"><i class="bi bi-cloud-upload me-1"></i>Upload</button>
+    </div>
+</form>
+{% endblock %}

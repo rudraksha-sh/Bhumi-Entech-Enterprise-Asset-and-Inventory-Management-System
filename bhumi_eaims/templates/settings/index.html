@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}System Settings{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">System Settings</h1>
+    <a class="btn btn-cyan" href="{% url 'settingsapp:backup_now' %}"
+       data-confirm="Run pg_dump against the configured database?">
+        <i class="bi bi-database-down me-1"></i>Backup Now
+    </a>
+</div>
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="eaims-card">
+            <h5>Database</h5>
+            <table class="table table-sm mb-0">
+                <tbody>
+                    <tr><th>Engine</th><td class="mono">{{ db.ENGINE }}</td></tr>
+                    <tr><th>Database</th><td class="mono">{{ db.NAME }}</td></tr>
+                    <tr><th>Host</th><td class="mono">{{ db.HOST }}:{{ db.PORT }}</td></tr>
+                    <tr><th>User</th><td class="mono">{{ db.USER }}</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="eaims-card">
+            <h5>Recent Backups</h5>
+            <div class="table-responsive">
+                <table class="eaims-table">
+                    <thead><tr><th>File</th><th>Size (KB)</th><th>Modified</th><th></th></tr></thead>
+                    <tbody>
+                        {% for b in backups %}
+                            <tr>
+                                <td class="mono small">{{ b.name }}</td>
+                                <td class="mono">{{ b.size_kb }}</td>
+                                <td>{{ b.modified|date:"d M Y H:i" }}</td>
+                                <td class="text-end">
+                                    <a class="btn btn-sm btn-outline-navy" href="{% url 'settingsapp:backup_download' b.name %}">
+                                        Download
+                                    </a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted py-3">No backups yet - click "Backup Now" to create one.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <small class="text-muted d-block mt-2"><i class="bi bi-info-circle me-1"></i>
+                Requires <code>pg_dump</code> to be available on the server PATH.
+            </small>
+        </div>
+    </div>
+</div>
+{% endblock %}

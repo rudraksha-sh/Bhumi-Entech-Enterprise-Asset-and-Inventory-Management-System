@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Labels · {{ item.name }}{% endblock %}
+{% block content %}
+<div class="page-header no-print">
+    <h1 class="page-title">Print Labels · {{ item.name }}</h1>
+    <button class="btn btn-navy" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print</button>
+</div>
+<div class="print-label">
+    <h5>{{ COMPANY_SHORT }}</h5>
+    <div class="small">{{ item.name }}</div>
+    {% if item.qr_image %}<img src="{{ item.qr_image.url }}" alt="QR" style="max-width:180px">{% endif %}
+    <div class="mono small mt-1">{{ item.item_code }}</div>
+    {% if item.barcode_image %}<img src="{{ item.barcode_image.url }}" alt="Barcode" style="max-width:260px">{% endif %}
+</div>
+{% endblock %}

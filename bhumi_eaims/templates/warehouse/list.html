@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Warehouses{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Warehouses</h1>
+    {% if request.user.is_super_admin or request.user.is_store_manager %}
+        <a class="btn btn-cyan" href="{% url 'warehouse:create' %}"><i class="bi bi-plus-lg me-1"></i>New Warehouse</a>
+    {% endif %}
+</div>
+<form class="filter-bar" method="get">
+    <div class="flex-grow-1"><label class="form-label">Search</label>
+        <input class="form-control" name="q" value="{{ query }}" placeholder="Name or location"></div>
+    <div><button class="btn btn-navy">Filter</button></div>
+</form>
+<div class="row g-3">
+    {% for w in warehouses %}
+        <div class="col-lg-4 col-md-6">
+            <div class="eaims-card hover-lift">
+                <h5>{{ w.name }}</h5>
+                <div class="text-muted small">{{ w.location|default:"—" }}</div>
+                <div class="mt-2 mono small">
+                    Rack {{ w.rack|default:"—" }} · Shelf {{ w.shelf|default:"—" }} · Bin {{ w.bin_code|default:"—" }}
+                </div>
+                {% if request.user.is_super_admin or request.user.is_store_manager %}
+                    <div class="mt-3 text-end">
+                        <a class="btn btn-sm btn-outline-navy" href="{% url 'warehouse:edit' w.id %}">Edit</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    {% empty %}
+        <div class="col-12"><div class="eaims-card text-center text-muted">No warehouses defined.</div></div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} Item{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="page-sub">Inventory · {{ action }}</div>
+        <h1 class="page-title">{{ action }} Inventory Item</h1>
+    </div>
+</div>
+<form method="post" class="eaims-card">
+    {% csrf_token %}
+    <div class="row g-3">
+        {% for field in form %}
+            <div class="col-md-{% if field.name == 'description' or field.name == 'remarks' %}12{% else %}4{% endif %}">
+                <label class="form-label">{{ field.label }}{% if field.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+                {{ field }}
+                {% if field.help_text %}<div class="form-text small">{{ field.help_text }}</div>{% endif %}
+                {% if field.errors %}<div class="text-danger small">{{ field.errors|join:" " }}</div>{% endif %}
+            </div>
+        {% endfor %}
+    </div>
+    <div class="mt-4 d-flex gap-2 justify-content-end">
+        <a class="btn btn-outline-secondary" href="{% url 'inventory:list' %}">Cancel</a>
+        <button class="btn btn-navy"><i class="bi bi-check2 me-1"></i>Save Item</button>
+    </div>
+</form>
+{% endblock %}

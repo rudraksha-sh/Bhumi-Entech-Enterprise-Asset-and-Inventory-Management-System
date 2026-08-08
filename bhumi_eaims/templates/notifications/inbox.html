@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Notifications</h1>
+    <a class="btn btn-outline-navy" href="{% url 'notifications:mark_all_read' %}">
+        <i class="bi bi-check2-all me-1"></i>Mark all read
+    </a>
+</div>
+<div class="eaims-card p-0">
+    {% for n in notifications %}
+        <a href="{% url 'notifications:mark_read' n.id %}"
+           class="notif-item {% if not n.read %}unread{% endif %}"
+           style="border-radius:0; border-bottom:1px solid var(--bh-slate-2);">
+            <i class="bi {{ n.icon }}"></i>
+            <div>
+                <strong>{{ n.title }}</strong>
+                <small>{{ n.body }}</small>
+                <time>{{ n.created_at|date:"d M Y H:i" }}</time>
+            </div>
+        </a>
+    {% empty %}
+        <div class="p-4 text-center text-muted">No notifications yet.</div>
+    {% endfor %}
+</div>
+{% endblock %}

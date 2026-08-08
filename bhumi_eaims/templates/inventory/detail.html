@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="page-sub"><i class="bi bi-boxes me-1"></i>Inventory item</div>
+        <h1 class="page-title">{{ item.name }}</h1>
+        <div class="page-sub">
+            <code>{{ item.item_code }}</code> · {{ item.brand }} {{ item.model }}
+            · <span class="badge-soft badge-soft--{{ item.stock_health }}">{{ item.stock_health_label }}</span>
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-navy" href="{% url 'inventory:labels' item.id %}" target="_blank">
+            <i class="bi bi-printer me-1"></i>Labels
+        </a>
+        {% if request.user.is_super_admin or request.user.is_store_manager %}
+            <a class="btn btn-navy" href="{% url 'inventory:edit' item.id %}">
+                <i class="bi bi-pencil me-1"></i>Edit
+            </a>
+            <a class="btn btn-outline-danger" href="{% url 'inventory:delete' item.id %}"
+               data-confirm="Mark this item as disposed / inactive?">
+                <i class="bi bi-trash me-1"></i>Retire
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="eaims-card">
+            <h5>Stock &amp; Pricing</h5>
+            <div class="row g-3">
+                <div class="col-md-3"><div class="kpi-label">Current</div><div class="kpi-value">{{ item.current_stock }}</div></div>
+                <div class="col-md-3"><div class="kpi-label">Available</div><div class="kpi-value">{{ item.available_stock }}</div></div>
+                <div class="col-md-3"><div class="kpi-label">Reserved</div><div class="kpi-value">{{ item.reserved_stock }}</div></div>
+                <div class="col-md-3"><div class="kpi-label">Reorder</div><div class="kpi-value">{{ item.reorder_quantity }}</div></div>
+                <div class="col-md-3"><div class="kpi-label">Minimum</div><div class="kpi-value">{{ item.minimum_stock }}</div></div>
+                <div class="col-md-3"><div class="kpi-label">Maximum</div><div class="kpi-value">{{ item.maximum_stock }}</div></div>
+                <div class="col-md-3"><div class="kpi-label">Purchase ₹</div><div class="kpi-value">{{ item.purchase_price }}</div></div>
+                <div class="col-md-3"><div class="kpi-label">Value ₹</div><div class="kpi-value">{{ item.current_value }}</div></div>
+            </div>
+        </div>
+
+        <div class="eaims-card">
+            <h5>Attributes</h5>
+            <div class="row g-3">
+                <div class="col-md-4"><small class="text-muted">Category</small><div>{{ item.category }}</div></div>
+                <div class="col-md-4"><small class="text-muted">Subcategory</small><div>{{ item.subcategory|default:"—" }}</div></div>
+                <div class="col-md-4"><small class="text-muted">Supplier</small><div>{{ item.supplier|default:"—" }}</div></div>
+                <div class="col-md-4"><small class="text-muted">Warehouse</small><div>{{ item.warehouse|default:"—" }}</div></div>
+                <div class="col-md-4"><small class="text-muted">Location</small><div>{{ item.location|default:"—" }}</div></div>
+                <div class="col-md-4"><small class="text-muted">Unit</small><div>{{ item.get_unit_display }}</div></div>
+                <div class="col-md-4"><small class="text-muted">Serial No.</small><div class="mono">{{ item.serial_number|default:"—" }}</div></div>
+                <div class="col-md-4"><small class="text-muted">Part No.</small><div class="mono">{{ item.part_number|default:"—" }}</div></div>
+                <div class="col-md-4"><small class="text-muted">Manufacturer</small><div>{{ item.manufacturer|default:"—" }}</div></div>
+                <div class="col-md-4"><small class="text-muted">Purchase Date</small><div>{{ item.purchase_date|default:"—" }}</div></div>
+                <div class="col-md-4"><small class="text-muted">Warranty Until</small><div>{{ item.warranty_expiry|default:"—" }}</div></div>
+                <div class="col-md-4"><small class="text-muted">Barcode</small><div class="mono">{{ item.barcode_value }}</div></div>
+            </div>
+            {% if item.description %}
+                <hr><small class="text-muted">Description</small>
+                <p class="mb-0">{{ item.description|linebreaksbr }}</p>
+            {% endif %}
+        </div>
+
+        <div class="eaims-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Images ({{ item.images.count }})</h5>
+                {% if request.user.is_super_admin or request.user.is_store_manager %}
+                    <a class="btn btn-sm btn-cyan" href="{% url 'inventory:add_image' item.id %}">
+                        <i class="bi bi-cloud-upload me-1"></i>Upload
+                    </a>
+                {% endif %}
+            </div>
+            <div class="gallery-grid">
+                {% for img in item.images.all %}
+                    <div class="gallery-item">
+                        {% if img.is_primary %}<span class="badge-primary">Primary</span>{% endif %}
+                        <a href="{{ img.image.url }}" target="_blank"><img src="{{ img.image.url }}" alt=""></a>
+                    </div>
+                {% empty %}
+                    <div class="text-muted small">No images uploaded.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="eaims-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Documents</h5>
+                {% if request.user.is_super_admin or request.user.is_store_manager %}
+                    <a class="btn btn-sm btn-cyan" href="{% url 'inventory:add_document' item.id %}">
+                        <i class="bi bi-file-earmark-plus me-1"></i>Upload
+                    </a>
+                {% endif %}
+            </div>
+            <div class="table-responsive">
+                <table class="eaims-table">
+                    <thead><tr><th>Type</th><th>Title</th><th>Uploaded</th><th></th></tr></thead>
+                    <tbody>
+                        {% for d in item.documents.all %}
+                            <tr>
+                                <td><span class="badge-soft badge-soft--info">{{ d.get_kind_display }}</span></td>
+                                <td>{{ d.title }}</td>
+                                <td>{{ d.created_at|date:"d M Y" }}</td>
+                                <td class="text-end">
+                                    <a href="{{ d.file.url }}" target="_blank" class="btn btn-sm btn-outline-navy">Open</a>
+                                    {% if request.user.is_super_admin or request.user.is_store_manager %}
+                                        <a href="{% url 'inventory:delete_document' d.id %}"
+                                           class="btn btn-sm btn-outline-danger"
+                                           data-confirm="Remove this document?">Delete</a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="4" class="text-muted text-center py-3">No documents uploaded.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="eaims-card">
+            <h5>Recent Movements</h5>
+            <div class="table-responsive">
+                <table class="eaims-table">
+                    <thead><tr><th>Date</th><th>Type</th><th class="text-end">Qty</th><th>Prev → New</th><th>User</th><th>Reason</th></tr></thead>
+                    <tbody>
+                        {% for t in transactions %}
+                            <tr>
+                                <td>{{ t.date|date:"d M Y H:i" }}</td>
+                                <td><span class="badge-soft badge-soft--info">{{ t.get_txn_type_display }}</span></td>
+                                <td class="text-end mono">{{ t.quantity }}</td>
+                                <td class="mono">{{ t.previous_stock }} → {{ t.new_stock }}</td>
+                                <td>{{ t.user.full_name|default:"—" }}</td>
+                                <td class="text-muted">{{ t.reason|truncatechars:60 }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="6" class="text-center text-muted py-3">No movements recorded.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="eaims-card">
+            <h5>QR &amp; Barcode</h5>
+            {% if item.qr_image %}
+                <img src="{{ item.qr_image.url }}" alt="QR" class="w-50 d-block mx-auto">
+            {% endif %}
+            {% if item.barcode_image %}
+                <img src="{{ item.barcode_image.url }}" alt="Barcode" class="w-100 mt-2">
+            {% endif %}
+            <div class="text-center small text-muted mono mt-2">{{ item.item_code }}</div>
+        </div>
+        <div class="eaims-card">
+            <h5>Audit</h5>
+            <div class="small text-muted">
+                Created {{ item.created_at|date:"d M Y H:i" }} by {{ item.created_by.full_name|default:"—" }}<br>
+                Updated {{ item.updated_at|date:"d M Y H:i" }} by {{ item.updated_by.full_name|default:"—" }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

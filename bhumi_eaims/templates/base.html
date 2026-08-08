@@ -1,0 +1,56 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>{% block title %}{{ COMPANY_SHORT }}{% endblock %} · BHUMI EAIMS</title>
+
+    <link rel="icon" href="{% static 'img/favicon.ico' %}?v=2" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'img/favicon-32x32.png' %}?v=2">
+    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'img/favicon-16x16.png' %}?v=2">
+    <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}?v=2">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/eaims.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="{% block body_class %}app-shell{% endblock %}"
+      data-theme="{{ request.session.theme|default:'light' }}">
+
+{% block layout %}
+<div class="eaims-layout">
+
+    {% include "partials/sidebar.html" %}
+
+    <div class="eaims-main">
+        {% include "partials/topbar.html" %}
+
+        <main class="eaims-content">
+            {% if messages %}
+                <div class="eaims-messages">
+                    {% for m in messages %}
+                        <div class="alert alert-{{ m.tags|default:'info' }} shadow-sm" role="alert">
+                            <i class="bi bi-info-circle me-2"></i>{{ m }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            {% block content %}{% endblock %}
+        </main>
+
+        {% include "partials/footer.html" %}
+    </div>
+</div>
+{% endblock %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/htmx.org@1.9.12"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/eaims.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

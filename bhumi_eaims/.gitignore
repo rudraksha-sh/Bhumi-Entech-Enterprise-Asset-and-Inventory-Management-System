@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Django
+*.sqlite3
+*.log
+/logs/*.log
+/backups/*.sql
+/media/
+/staticfiles/
+
+# Env
+.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Migrations kept - deploy expects them
+!*/migrations/__init__.py

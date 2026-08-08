@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Users &amp; Roles</h1>
+    <a class="btn btn-cyan" href="{% url 'accounts:user_create' %}"><i class="bi bi-plus-lg me-1"></i>New User</a>
+</div>
+<form class="filter-bar" method="get">
+    <div class="flex-grow-1"><label class="form-label">Search</label>
+        <input class="form-control" name="q" value="{{ query }}" placeholder="Name · email · employee id"></div>
+    <div><button class="btn btn-navy">Filter</button></div>
+</form>
+<div class="table-wrap">
+    <table class="eaims-table">
+        <thead><tr><th>Employee</th><th>Username</th><th>Email</th><th>Department</th><th>Role</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+            {% for u in users %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold text-navy">{{ u.full_name }}</div>
+                        <small class="text-muted mono">{{ u.employee_id }}</small>
+                    </td>
+                    <td>{{ u.username }}</td>
+                    <td>{{ u.email }}</td>
+                    <td>{{ u.department|default:"—" }}</td>
+                    <td><span class="{{ u.role_badge_class }}">{{ u.get_role_display }}</span></td>
+                    <td>{% if u.is_active %}<span class="badge-soft badge-soft--ok">Active</span>{% else %}<span class="badge-soft badge-soft--critical">Disabled</span>{% endif %}</td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-navy" href="{% url 'accounts:user_edit' u.id %}">Edit</a>
+                        <a class="btn btn-sm btn-outline-danger" href="{% url 'accounts:user_toggle' u.id %}"
+                           data-confirm="Toggle activation for this user?">
+                           {% if u.is_active %}Deactivate{% else %}Activate{% endif %}
+                        </a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="7" class="text-center text-muted py-4">No users.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

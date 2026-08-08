@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Purchase Recommendations{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Purchase Recommendations</h1>
+    <a class="btn btn-cyan" href="{% url 'inventory:recommendation_create' %}">
+        <i class="bi bi-plus-lg me-1"></i>Recommend Purchase
+    </a>
+</div>
+<div class="table-wrap">
+    <table class="eaims-table">
+        <thead><tr><th>Product</th><th>Requester</th><th>Qty</th><th>Est. Price</th><th>Reason</th><th>Reviewed</th><th></th></tr></thead>
+        <tbody>
+            {% for r in recommendations %}
+                <tr>
+                    <td>
+                        <div class="fw-semibold text-navy">{{ r.product_name }}</div>
+                        {% if r.purchase_link %}<a href="{{ r.purchase_link }}" target="_blank" class="small">Link ↗</a>{% endif %}
+                    </td>
+                    <td>{{ r.requester.full_name|default:"—" }}</td>
+                    <td class="mono">{{ r.quantity }}</td>
+                    <td class="mono">₹ {{ r.estimated_price }}</td>
+                    <td class="text-muted small">{{ r.reason|truncatechars:80 }}</td>
+                    <td>{% if r.reviewed %}<span class="badge-soft badge-soft--ok">Reviewed</span>{% else %}<span class="badge-soft badge-soft--low">Pending</span>{% endif %}</td>
+                    <td class="text-end">
+                        {% if request.user.is_super_admin or request.user.is_store_manager %}
+                            <a href="{% url 'inventory:recommendation_review' r.id %}" class="btn btn-sm btn-outline-navy">Toggle</a>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="7" class="text-center text-muted py-4">No recommendations yet.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

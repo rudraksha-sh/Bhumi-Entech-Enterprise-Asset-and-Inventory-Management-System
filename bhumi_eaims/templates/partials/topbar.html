@@ -1,0 +1,74 @@
+{% load static %}
+<header class="eaims-topbar">
+    <button class="btn btn-link topbar-toggle d-lg-none" type="button"
+            data-bs-toggle="offcanvas" data-bs-target="#mobileNav">
+        <i class="bi bi-list"></i>
+    </button>
+
+    <form class="topbar-search" role="search" method="get" action="{% url 'inventory:list' %}">
+        <i class="bi bi-search"></i>
+        <input type="search" name="q" class="form-control"
+               placeholder="Global search: item · code · serial · barcode"
+               value="{{ request.GET.q|default_if_none:'' }}"
+               data-testid="global-search-input">
+    </form>
+
+    <div class="topbar-actions">
+        {% if request.user.is_authenticated %}
+        <div class="dropdown">
+            <button class="btn btn-link topbar-icon" data-bs-toggle="dropdown"
+                    data-testid="notifications-toggle">
+                <i class="bi bi-bell"></i>
+                {% if unread_notifications_count %}
+                    <span class="notif-badge">{{ unread_notifications_count }}</span>
+                {% endif %}
+            </button>
+            <div class="dropdown-menu dropdown-menu-end notif-dropdown shadow-lg">
+                <div class="notif-head">
+                    <span>Notifications</span>
+                    <a href="{% url 'notifications:mark_all_read' %}" class="small">Mark all read</a>
+                </div>
+                {% for n in recent_notifications %}
+                    <a class="notif-item {% if not n.read %}unread{% endif %}"
+                       href="{% url 'notifications:mark_read' n.id %}">
+                        <i class="bi {{ n.icon }}"></i>
+                        <div>
+                            <strong>{{ n.title }}</strong>
+                            <small>{{ n.body|truncatechars:80 }}</small>
+                            <time>{{ n.created_at|timesince }} ago</time>
+                        </div>
+                    </a>
+                {% empty %}
+                    <div class="notif-empty">You're all caught up.</div>
+                {% endfor %}
+                <a href="{% url 'notifications:inbox' %}" class="notif-all">Open inbox →</a>
+            </div>
+        </div>
+
+        <div class="dropdown">
+            <button class="btn btn-link topbar-icon d-flex align-items-center gap-2"
+                    data-bs-toggle="dropdown" data-testid="user-menu-toggle">
+                {% if request.user.profile_picture %}
+                    <img src="{{ request.user.profile_picture.url }}" alt="me" class="avatar avatar--sm">
+                {% else %}
+                    <div class="avatar avatar--sm avatar--fallback">
+                        {{ request.user.first_name|first|default:request.user.username|first }}
+                    </div>
+                {% endif %}
+                <span class="d-none d-md-inline">{{ request.user.full_name }}</span>
+                <i class="bi bi-caret-down-fill small"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow">
+                <li><a class="dropdown-item" href="{% url 'accounts:profile' %}">
+                    <i class="bi bi-person me-2"></i>Profile</a></li>
+                <li><a class="dropdown-item" href="{% url 'accounts:change_password' %}">
+                    <i class="bi bi-key me-2"></i>Change Password</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item text-danger" href="{% url 'accounts:logout' %}"
+                       data-testid="logout-btn">
+                    <i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+            </ul>
+        </div>
+        {% endif %}
+    </div>
+</header>
